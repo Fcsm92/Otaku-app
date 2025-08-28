@@ -1,0 +1,22 @@
+# Flutter/Dart/Pub
+.dart_tool/
+.packages
+.pub/
+build/
+ios/Pods/
+android/.gradle/
+android/app/build/
+*.lock
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+
+# Ignorer tout par défaut
+/*
+
+# Ne pas ignorer .gitignore et lib/
+!.gitignore
+!/lib/
