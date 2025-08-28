@@ -15,6 +15,7 @@ import '../models/tv_show.dart';
 import '../services/open_library_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'auth_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 // Classe pour typer les données retournées par homeDataProvider
 class HomeData {
@@ -79,6 +80,15 @@ final authStateChangesProvider = StreamProvider<User?>((ref) {
   return ref.watch(authServiceProvider).authStateChanges;
 });
 
+final trackedMediaProvider =
+    StreamProvider.autoDispose<List<Map<String, dynamic>>>((ref) {
+      final userId = FirebaseAuth.instance.currentUser!.uid;
+      return FirebaseFirestore.instance
+          .collection('users/$userId/tracked/')
+          .snapshots()
+          .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+    });
+
 final homeDataProvider = FutureProvider<HomeData>((ref) async {
   try {
     final cache = ref.read(cacheProvider);
@@ -86,6 +96,11 @@ final homeDataProvider = FutureProvider<HomeData>((ref) async {
     final tmdb = ref.read(tmdbServiceProvider);
     final gb = ref.read(googleBooksServiceProvider);
 
+    final shows = await tmdb.popularTv(page: 1);
+    print("✅ Séries récupérées: ${shows.length}");
+    for (var s in shows.take(12)) {
+      print("${s.name} | Poster: ${s.poster}");
+    }
     // Versionner les clés de cache pour invalider les anciennes données incomplètes
     const animeKey = 'home_anime_v2';
     const mangaKey = 'home_manga_v2';

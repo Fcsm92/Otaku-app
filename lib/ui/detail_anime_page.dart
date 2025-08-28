@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:otaku_tracker/models/anime_manga.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:otaku_tracker/services/providers.dart';
+import 'package:otaku_tracker/services/tracked_items.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -136,6 +137,31 @@ class _DetailAnimePageState extends ConsumerState<DetailAnimePage> {
               },
               icon: const Icon(Icons.add),
               label: const Text('Ajouter au suivi'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                await ref
+                    .read(trackedServiceProvider)
+                    .addToTracked(
+                      type: 'anime',
+                      sourceId: anime.id.toString(),
+                      sourceType: 'anilist',
+                      title: anime.displayTitle,
+                      status: 'watching',
+                      metadata: {
+                        'coverImageUrl': anime.displayCoverImage,
+                        'totalEpisodes': anime.episodes,
+                      },
+                    );
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      '${anime.displayTitle} ajouté à votre liste !',
+                    ),
+                  ),
+                );
+              },
+              child: Text('Ajouter à ma liste'),
             ),
           ],
         ),
